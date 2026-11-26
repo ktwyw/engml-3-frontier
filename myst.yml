@@ -1,0 +1,81 @@
+# Jupyter Book 2 (mystmd) configuration
+version: 1
+project:
+  title: "Machine learning and physics-informed modelling for chemical and materials engineers. Volume III: Gaussian processes, Bayesian optimization and physics-informed models"
+  description: Gaussian process regression, Bayesian optimization, differentiable networks, physics-informed collocation, the identification of rate laws and hybrid reactor models for chemical and materials engineers, in executed notebooks with every method written out in NumPy and checked against an exact result.
+  keywords: [chemical engineering, machine learning, Gaussian process, Bayesian optimization, physics-informed neural network, collocation, sparse regression, hybrid model, engineering education]
+  authors:
+    - name: Yanwei Wang
+      orcid: 0000-0002-8488-9833
+      affiliations:
+        - School of Engineering, Nazarbayev University
+  github: https://github.com/ktwyw/engml-3-frontier
+  license:
+    content: CC-BY-4.0
+    code: MIT
+  exclude:
+    - README.md
+    - DATA_LICENSE.md
+    - CHANGELOG.md
+    - CONTRIBUTING.md
+    - _build/**
+  toc:
+    - file: docs/intro.md
+    - title: "Part I. Gaussian processes"
+      children:
+        - file: notebooks/part1_gaussian_processes/00_stationary_kernels_bochner_and_function_priors.ipynb
+        - file: notebooks/part1_gaussian_processes/01_cholesky_gaussian_process_regression_and_kriging.ipynb
+        - file: notebooks/part1_gaussian_processes/02_gp_marginal_likelihood_and_hyperparameter_tuning.ipynb
+        - file: notebooks/part1_gaussian_processes/03_derivative_informed_gp_thermodynamic_slopes.ipynb
+        - file: notebooks/part1_gaussian_processes/04_physics_boundary_conditioned_and_multifidelity_gp.ipynb
+    - title: "Part II. Bayesian optimization and active learning"
+      children:
+        - file: notebooks/part2_bayesian_optimization/05_bayesian_optimization_expected_improvement_and_ucb.ipynb
+        - file: notebooks/part2_bayesian_optimization/06_active_phase_boundary_and_level_set_discovery.ipynb
+        - file: notebooks/part2_bayesian_optimization/07_batch_and_constrained_bayesian_optimization.ipynb
+    - title: "Part III. Differentiable networks and numerical derivatives"
+      children:
+        - file: notebooks/part3_networks/08_differentiable_tanh_mlps_and_exact_spatial_autodiff.ipynb
+        - file: notebooks/part3_networks/09_numerical_differentiation_tradeoffs_and_elms.ipynb
+    - title: "Part IV. Physics-informed collocation"
+      children:
+        - file: notebooks/part4_collocation/10_collocation_pinns_for_reaction_diffusion_bvps.ipynb
+        - file: notebooks/part4_collocation/11_hard_boundary_ansatze_and_stiff_pinn_diagnostics.ipynb
+        - file: notebooks/part4_collocation/12_inverse_pinns_parameter_estimation_from_sensors.ipynb
+    - title: "Part V. Rate laws from data and hybrid models"
+      children:
+        - file: notebooks/part5_rate_laws/13_sparse_identification_of_reaction_kinetics_sindy.ipynb
+        - file: notebooks/part5_rate_laws/14_integral_and_weak_form_galerkin_sindy_under_noise.ipynb
+        - file: notebooks/part5_rate_laws/15_hybrid_grey_box_reactor_modelling_and_udes.ipynb
+    - title: "Part VI. Sensitivities and a capstone"
+      children:
+        - file: notebooks/part6_capstone/16_implicit_sensitivity_and_parametric_pde_operators.ipynb
+        - file: notebooks/part6_capstone/17_capstone_autonomous_self_driving_catalyst_lab.ipynb
+    - title: "Solutions to the exercises"
+      children:
+        - file: solutions/part1_gaussian_processes/00_solutions.ipynb
+        - file: solutions/part1_gaussian_processes/01_solutions.ipynb
+        - file: solutions/part1_gaussian_processes/02_solutions.ipynb
+        - file: solutions/part1_gaussian_processes/03_solutions.ipynb
+        - file: solutions/part1_gaussian_processes/04_solutions.ipynb
+        - file: solutions/part2_bayesian_optimization/05_solutions.ipynb
+        - file: solutions/part2_bayesian_optimization/06_solutions.ipynb
+        - file: solutions/part2_bayesian_optimization/07_solutions.ipynb
+        - file: solutions/part3_networks/08_solutions.ipynb
+        - file: solutions/part3_networks/09_solutions.ipynb
+        - file: solutions/part4_collocation/10_solutions.ipynb
+        - file: solutions/part4_collocation/11_solutions.ipynb
+        - file: solutions/part4_collocation/12_solutions.ipynb
+        - file: solutions/part5_rate_laws/13_solutions.ipynb
+        - file: solutions/part5_rate_laws/14_solutions.ipynb
+        - file: solutions/part5_rate_laws/15_solutions.ipynb
+        - file: solutions/part6_capstone/16_solutions.ipynb
+        - file: solutions/part6_capstone/17_solutions.ipynb
+    - file: docs/syllabus.md
+    - file: docs/notation.md
+    - file: docs/validation.md
+    - file: docs/references.md
+site:
+  template: book-theme
+  options:
+    logo_text: "EngML III: Frontier methods"

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "engml-3-frontier"
+version = "1.0.0"
+description = "Gaussian process regression, Bayesian optimization, a differentiable network, physics-informed collocation, sparse regression of rate laws and hybrid reactor models for chemical and materials engineers: a small NumPy package, companion to the engml-3-frontier book of executed notebooks."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Yanwei Wang", email = "yanwei.wang@nu.edu.kz" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+keywords = ["chemical engineering", "Gaussian process", "Bayesian optimization", "physics-informed", "collocation", "sparse regression", "hybrid model", "education"]
+
+[project.urls]
+Homepage = "https://ktwyw.github.io/engml-3-frontier/"
+Repository = "https://github.com/ktwyw/engml-3-frontier"
+
+[project.optional-dependencies]
+book = ["matplotlib>=3.7", "jupyterlab", "nbformat>=5.9", "nbclient>=0.9", "ipykernel"]
+test = ["pytest", "matplotlib>=3.7"]
+
+[tool.setuptools]
+packages = ["engml_3_frontier"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
