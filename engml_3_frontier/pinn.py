@@ -24,6 +24,10 @@ def solve_linear_bvp_pinn(
     Exact analytical derivatives of the basis functions are used to assemble the physics residual matrix at
     interior collocation points and boundary conditions at the endpoints.
     """
+    if sigma <= 0.0:
+        raise ValueError("Basis width sigma must be strictly positive.")
+    if bc_left_type not in ("dirichlet", "neumann") or bc_right_type not in ("dirichlet", "neumann"):
+        raise ValueError("Boundary condition types must be 'dirichlet' or 'neumann'.")
     xc = np.asarray(x_colloc, dtype=float).ravel()
     c = np.asarray(centers, dtype=float).ravel()
     s2 = sigma ** 2
@@ -70,6 +74,10 @@ def solve_hard_bc_thiele_pinn(x_colloc: np.ndarray, phi: float, n_modes: int = 8
     Uses even polynomial basis psi_k(x) = x^{2k} - 1 so u_hat(x) = 1 + sum_{k=1}^M w_k (x^{2k} - 1)
     identically satisfies u_hat'(0) = 0 and u_hat(1) = 1 for every weight vector w.
     """
+    if phi < 0.0:
+        raise ValueError("Thiele modulus phi must be non-negative.")
+    if n_modes < 1:
+        raise ValueError("n_modes must be >= 1.")
     xc = np.asarray(x_colloc, dtype=float).ravel()
     ks = np.arange(1, n_modes + 1, dtype=float)
     psi = (xc[:, None] ** (2.0 * ks[None, :])) - 1.0
@@ -107,6 +115,9 @@ def inverse_pinn_thiele_modulus(
     us = np.asarray(u_sensors, dtype=float).ravel()
     if phi_grid is None:
         phi_grid = np.linspace(0.2, 5.0, 97)
+    phi_grid = np.asarray(phi_grid, dtype=float).ravel()
+    if len(phi_grid) == 0:
+        raise ValueError("phi_grid must be non-empty.")
 
     best_phi = float(phi_grid[0])
     best_loss = float("inf")
