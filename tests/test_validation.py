@@ -225,6 +225,52 @@ class TreesPINNsSINDyAndUncertaintyTest(unittest.TestCase):
         for sec, name, _ref, val, exp, ok in results:
             self.assertTrue(ok, f"Failed validation check: {sec} | {name} ({val} != {exp})")
 
+    def test_19_edge_case_guards(self):
+        # Volume III guards (kernels_gp, neural_mlp, pinn, sindy_ude):
+        with self.assertRaises(ValueError):
+            kernels_gp.bochner_spectral_density_1d(np.array([0.0]), length_scale=-1.0)
+        with self.assertRaises(ValueError):
+            kernels_gp.gp_1d_with_derivative_observations(
+                np.array([0.0]), np.array([1.0]), np.array([0.0]), np.array([0.0]), np.array([0.5]), length_scale=-1.0
+            )
+        with self.assertRaises(ValueError):
+            neural_mlp.DifferentiableMLP1D(n_hidden=0)
+        with self.assertRaises(ValueError):
+            neural_mlp.DifferentiableMLP1D(8, 0).fit_elm(np.linspace(0, 1, 5), np.zeros(5), lam=-1.0)
+        with self.assertRaises(ValueError):
+            pinn.solve_linear_bvp_pinn(
+                np.linspace(0, 1, 11), np.linspace(0, 1, 5), sigma=0.3,
+                q_coeff_fn=lambda x: -np.ones_like(x), rhs_fn=lambda x: np.zeros_like(x),
+                x_bc_left=0.0, bc_left_type="Dirichlet", bc_left_val=0.0,
+                x_bc_right=1.0, bc_right_type="dirichlet", bc_right_val=1.0,
+            )
+        with self.assertRaises(ValueError):
+            pinn.solve_hard_bc_thiele_pinn(np.linspace(0, 1, 11), phi=-2.0)
+        with self.assertRaises(ValueError):
+            pinn.inverse_pinn_thiele_modulus(np.array([0.5]), np.array([0.5]), np.linspace(0, 1, 11), np.linspace(0, 1, 5), phi_grid=np.array([]))
+        with self.assertRaises(ValueError):
+            sindy_ude.sindy_stlsq(np.eye(3), np.ones(3), threshold=-0.1)
+        with self.assertRaises(ValueError):
+            sindy_ude.solve_hybrid_cstr_steady_state(C_in=-1.0, tau=1.0, rate_fn=lambda c: c)
+        with self.assertRaises(ValueError):
+            sindy_ude.implicit_cstr_sensitivity(0.5, 1.0, 0.0, 1.0)
+        with self.assertRaises(ValueError):
+            sindy_ude.implicit_cstr_sensitivity(0.5, 1.0, 1.0, -1.0)
+
+        # Shared Vol I & II parity checks (VIF, PLS1, K-means, conformal):
+        t = np.linspace(0.0, 2.0 * math.pi, 40, endpoint=False)
+        vifs = linear_physics.variance_inflation_factors(np.column_stack([np.sin(t), 2.0 * np.sin(t), np.cos(t)]))
+        self.assertTrue(math.isinf(vifs[0]) and math.isinf(vifs[1]))
+        self.assertAlmostEqual(float(vifs[2]), 1.0, places=12)
+        x_r1 = np.outer(np.arange(1.0, 11.0), np.array([1.0, 2.0, 3.0]))
+        y_r1 = 2.0 * np.arange(1.0, 11.0)
+        np.testing.assert_allclose(dim_reduction.pls1_nipals(x_r1, y_r1, n_components=3)["y_pred"], y_r1, atol=1e-10)
+        np.testing.assert_allclose(
+            clustering_phases.kmeans_fit(np.array([[0.0, 0.0], [2.0, 2.0], [4.0, 4.0]]), k=1, seed=0)["centers"][0],
+            [2.0, 2.0], atol=1e-14,
+        )
+        self.assertTrue(math.isinf(uncertainty.split_conformal_interval(np.arange(5.0), np.zeros(5), np.array([0.0]), alpha=0.05)["q_hat"]))
+
 
 if __name__ == "__main__":
     unittest.main()

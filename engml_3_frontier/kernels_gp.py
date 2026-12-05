@@ -4,7 +4,7 @@ import numpy as np
 
 
 def rbf_kernel(X1: np.ndarray, X2: np.ndarray, length_scale: float = 1.0, sigma_f: float = 1.0) -> np.ndarray:
-    """Squared-exponential (RBF) covariance matrix K_ij = sigma_f^2 * exp(-||x_i - x_j||^2 / (2 * l^2))."""
+    """Squared-exponential (RBF) covariance matrix K_ij = sigma_f^2 * exp(-||x_i - x_j||^2 / (2 * l^2)) for (N, D) inputs."""
     if length_scale <= 0.0 or sigma_f <= 0.0:
         raise ValueError("length_scale and sigma_f must be positive.")
     A = np.atleast_2d(np.asarray(X1, dtype=float))
@@ -14,7 +14,7 @@ def rbf_kernel(X1: np.ndarray, X2: np.ndarray, length_scale: float = 1.0, sigma_
 
 
 def matern32_kernel(X1: np.ndarray, X2: np.ndarray, length_scale: float = 1.0, sigma_f: float = 1.0) -> np.ndarray:
-    """Matern (nu = 3/2) once-mean-square-differentiable covariance kernel."""
+    """Matern (nu = 3/2) once-mean-square-differentiable covariance kernel for (N, D) inputs."""
     if length_scale <= 0.0 or sigma_f <= 0.0:
         raise ValueError("length_scale and sigma_f must be positive.")
     A = np.atleast_2d(np.asarray(X1, dtype=float))
@@ -25,7 +25,7 @@ def matern32_kernel(X1: np.ndarray, X2: np.ndarray, length_scale: float = 1.0, s
 
 
 def matern52_kernel(X1: np.ndarray, X2: np.ndarray, length_scale: float = 1.0, sigma_f: float = 1.0) -> np.ndarray:
-    """Matern (nu = 5/2) twice-differentiable covariance kernel for physical surrogate surfaces."""
+    """Matern (nu = 5/2) twice-differentiable covariance kernel for (N, D) inputs."""
     if length_scale <= 0.0 or sigma_f <= 0.0:
         raise ValueError("length_scale and sigma_f must be positive.")
     A = np.atleast_2d(np.asarray(X1, dtype=float))
@@ -52,6 +52,8 @@ def bochner_spectral_density_1d(omega: np.ndarray, length_scale: float = 1.0, ke
     """Analytical 1-D Bochner power spectral density S(omega) = int k(r) e^{-i omega r} dr."""
     w = np.asarray(omega, dtype=float)
     ell = float(length_scale)
+    if ell <= 0.0:
+        raise ValueError("length_scale must be positive.")
     if kernel == "rbf":
         return np.sqrt(2.0 * np.pi) * ell * np.exp(-0.5 * (ell * w) ** 2)
     if kernel == "matern32":
@@ -141,6 +143,8 @@ def gp_1d_with_derivative_observations(
       Cov(y(x), y'(x')) = dk/dx' = ((x - x') / l^2) * k(x, x')
       Cov(y'(x), y'(x')) = d^2k/(dx dx') = (1/l^2 - (x - x')^2 / l^4) * k(x, x')
     """
+    if length_scale <= 0.0 or sigma_f <= 0.0 or sigma_n < 0.0:
+        raise ValueError("Require length_scale > 0, sigma_f > 0, and sigma_n >= 0.")
     xv = np.asarray(x_val, dtype=float).ravel()
     yv = np.asarray(y_val, dtype=float).ravel()
     xd = np.asarray(x_deriv, dtype=float).ravel()

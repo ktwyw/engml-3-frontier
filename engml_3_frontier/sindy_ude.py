@@ -8,6 +8,8 @@ def sindy_stlsq(Theta: np.ndarray, dX_dt: np.ndarray, threshold: float = 0.05, m
     Sequentially Thresholded Least Squares (STLSQ) algorithm of Brunton, Proctor & Kutz (2016)
     for discovering sparse governing ODEs / chemical rate laws dX/dt = Theta(X) * Xi.
     """
+    if threshold < 0.0:
+        raise ValueError("Sparsity threshold must be non-negative.")
     Lib = np.asarray(Theta, dtype=float)
     target = np.asarray(dX_dt, dtype=float)
     if target.ndim == 1:
@@ -40,6 +42,8 @@ def integral_sindy_stlsq(
     X_arr = np.asarray(X, dtype=float)
     if X_arr.ndim == 1:
         X_arr = X_arr[:, None]
+    if threshold < 0.0:
+        raise ValueError("Sparsity threshold must be non-negative.")
     Lib = np.asarray(Theta, dtype=float)
     dt = np.diff(t_arr)[:, None]
     avg_lib = 0.5 * (Lib[:-1, :] + Lib[1:, :])
@@ -80,6 +84,8 @@ def solve_hybrid_cstr_steady_state(
     """
     if tau <= 0.0:
         raise ValueError("Residence time tau must be strictly positive.")
+    if C_in < 0.0:
+        raise ValueError("Inlet concentration C_in must be non-negative.")
     low, high = 0.0, float(C_in)
     it = 0
     for it in range(1, max_iter + 1):
@@ -106,7 +112,11 @@ def implicit_cstr_sensitivity(C_star: float, C_in: float, tau: float, dr_dC: flo
       dC^*/dC_in = 1 / (1 + tau * dr/dC(C^*))
       dC^*/dtau  = -(C_in - C^*) / (tau * (1 + tau * dr/dC(C^*)))
     """
+    if tau <= 0.0:
+        raise ValueError("Residence time tau must be strictly positive.")
     denom = 1.0 + float(tau) * float(dr_dC)
+    if abs(denom) < 1e-15:
+        raise ValueError("Singular Jacobian at turning point: 1 + tau * dr_dC == 0.")
     dC_dCin = 1.0 / denom
     dC_dtau = -(float(C_in) - float(C_star)) / (float(tau) * denom)
     return {"dC_dCin": dC_dCin, "dC_dtau": dC_dtau}

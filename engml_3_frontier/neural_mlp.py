@@ -14,6 +14,8 @@ class DifferentiableMLP1D:
     """
 
     def __init__(self, n_hidden: int = 16, seed: int = 42) -> None:
+        if n_hidden < 1:
+            raise ValueError("n_hidden must be >= 1.")
         rng = np.random.default_rng(seed)
         self.n_hidden = n_hidden
         self.w = rng.normal(0.0, 1.0, size=n_hidden)
@@ -38,6 +40,8 @@ class DifferentiableMLP1D:
 
     def fit_elm(self, x: np.ndarray, y: np.ndarray, lam: float = 1e-10) -> "DifferentiableMLP1D":
         """Fit linear output weights v and bias c via regularized Extreme Learning Machine (ELM) least squares."""
+        if lam < 0.0:
+            raise ValueError("Regularization parameter lam must be non-negative.")
         xv = np.asarray(x, dtype=float).ravel()
         yv = np.asarray(y, dtype=float).ravel()
         fwd = self.forward_and_derivatives(xv)
